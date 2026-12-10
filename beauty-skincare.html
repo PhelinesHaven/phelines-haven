@@ -22,10 +22,10 @@ const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&
 const img=x=>!x?"":/^https?:\/\//i.test(x)?x:"https://fuckvbsuhjdknguutnxc.supabase.co/storage/v1/object/public/product-images/"+String(x).replace(/^\/+/, "");
 const money=n=>"KSh "+Number(n||0).toLocaleString("en-KE");
 async function load(){
- const {data:rows}=await db.from("products").select("id,name,slug,price,stock_quantity,brand").eq("category_id",4).eq("is_active",true).order("name");
+ const {data:rows}=await db.from("products").select("id,name,slug,price,stock_quantity,brand,image_url").eq("category_id",4).eq("is_active",true).order("name");
  const ps=rows||[]; const ids=ps.map(x=>x.id);
  let ims=[]; if(ids.length){const r=await db.from("product_images").select("product_id,storage_path,sort_order").in("product_id",ids).order("sort_order");ims=r.data||[];}
- const map={};ims.forEach(i=>{if(!map[i.product_id])map[i.product_id]=img(i.storage_path)});
+ const map={};ps.forEach(p=>{if(p.image_url)map[p.id]=p.image_url});ims.forEach(i=>{if(!map[i.product_id])map[i.product_id]=img(i.storage_path)});
  document.getElementById("grid").innerHTML=ps.length?ps.map(p=>'<a class="card" href="/product/'+encodeURIComponent(p.slug)+'/"><div class="photo">'+(map[p.id]?'<img loading="lazy" src="'+esc(map[p.id])+'" alt="'+esc(p.name)+'">':"")+'</div><div class="name">'+esc(p.name)+'</div><div class="price">'+money(p.price)+'</div></a>').join(""):'<div class="state">No products are currently listed in this category.</div>';
  const ld=document.createElement("script");ld.type="application/ld+json";ld.textContent=JSON.stringify({"@context":"https://schema.org","@type":"CollectionPage","name":"Beauty & Skincare | Pheline's Haven Kenya","description":"Shop beauty and skincare products in Kenya at Pheline's Haven. Compare skincare, body care, makeup and everyday beauty essentials.","url":location.href});document.head.appendChild(ld);
 }
