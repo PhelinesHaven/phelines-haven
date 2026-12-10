@@ -16,12 +16,12 @@ const esc = s => String(s ?? "").replace(/[&<>"']/g, m => ({ "&":"&amp;","<":"&l
 const text = s => String(s ?? "").replace(/\r?\n/g, " ").replace(/\s+/g, " ").trim();
 const money = n => "KSh " + Number(n || 0).toLocaleString("en-KE");
 
-const products = await api("/rest/v1/products?select=id,name,slug,description,brand,sku,price,compare_at_price,stock_quantity,low_stock_threshold,seo_title,seo_description,category_id,image_url&is_active=eq.true&order=name.asc");
+const products = await api("/rest/v1/products?select=id,name,slug,description,brand,sku,price,compare_at_price,stock_quantity,low_stock_threshold,seo_title,seo_description,category_id,image_url,created_at,updated_at&is_active=eq.true&order=name.asc");
 const images = await api("/rest/v1/product_images?select=product_id,storage_path,alt_text,sort_order&order=sort_order.asc");
-const categories = await api("/rest/v1/categories?select=id,name");
-const catMap = new Map(categories.map(c => [String(c.id), c.name]));
+const categories = await api("/rest/v1/categories?select=id,name,slug");
+const catMap = new Map(categories.map(c => [String(c.id), { name: c.name, slug: c.slug }]));
 const imageMap = new Map();
-for (const i of images) if (!imageMap.has(i.product_id) && i.storage_path) imageMap.set(i.product_id, i.storage_path);
+for (const i of images) if (!imageMap.has(i.product_id) && i.storage_path) imageMap.set(i.product_id, { url: /^https?:\\/\\//i.test(i.storage_path) ? i.storage_path : SUPABASE_URL + "/storage/v1/object/public/product-images/" + String(i.storage_path).replace(/^\\/+/, ""), alt: text(i.alt_text) });
 
 fs.rmSync("product", { recursive: true, force: true });
 fs.mkdirSync("product", { recursive: true });
@@ -30,8 +30,8 @@ const urls = [];
 for (const p of products) {
   if (!p.slug) continue;
   const url = SITE + "/product/" + encodeURIComponent(p.slug) + "/";
-  const category = catMap.get(String(p.category_id)) || "Beauty & Lifestyle";
-  const image = p.image_url || imageMap.get(p.id) || "";
+  const category = catMap.get(String(p.category_id))?.name || "Beauty & Lifestyle";
+  const imageEntry = imageMap.get(p.id) || {};\n  const image = p.image_url || imageEntry.url || "";\n  const imageAlt = imageEntry.alt || p.name;
   const description = text(p.description || p.seo_description || ("Shop " + p.name + " in Kenya at Pheline's Haven."));
   const title = text(p.seo_title || (p.name + " | Pheline's Haven Kenya")).slice(0, 65);
   const seo = text(p.seo_description || description).slice(0, 160);
@@ -44,8 +44,8 @@ for (const p of products) {
     "description":description,
     "sku":p.sku || undefined,
     "brand":{"@type":"Brand","name":p.brand || "Pheline's Haven"},
-    "image": image ? [image] : undefined,
-    "offers":{"@type":"Offer","url":url,"priceCurrency":"KES","price":Number(p.price || 0),"availability":availability}
+    "image": image ? [image] : undefined,\n    "mainEntityOfPage": url,
+    "offers":{"@type":"Offer","url":url,"priceCurrency":"KES","price":Number(p.price || 0),"availability":availability,"seller":{"@type":"Organization","name":"Pheline's Haven"}}
   };
   const html = `<!doctype html>
 <html lang="en">
@@ -67,7 +67,7 @@ ${image ? `<meta property="og:image" content="${esc(image)}">` : ""}
 <meta name="twitter:description" content="${esc(seo)}">
 ${image ? `<meta name="twitter:image" content="${esc(image)}">` : ""}
 <script type="application/ld+json">${JSON.stringify(schema)}</script>
-<script type="application/ld+json">${JSON.stringify({"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":SITE+"/"},{"@type":"ListItem","position":2,"name":category,"item":SITE+"/collection.html"},{"@type":"ListItem","position":3,"name":p.name,"item":url}]})}</script>
+<script type="application/ld+json">${JSON.stringify({"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":SITE+"/"},{"@type":"ListItem","position":2,"name":category,"item":catMap.get(String(p.category_id))?.slug ? SITE+"/"+catMap.get(String(p.category_id)).slug+".html" : SITE+"/collection.html"},{"@type":"ListItem","position":3,"name":p.name,"item":url}]})}</script>
 <style>
 body{margin:0;font-family:Arial,sans-serif;color:#211525;background:#fff}main{max-width:1100px;margin:auto;padding:36px 20px}.crumb{font-size:12px;color:#6f6473;margin-bottom:25px}.grid{display:grid;grid-template-columns:minmax(280px,1fr) minmax(280px,1fr);gap:45px;align-items:start}.photo{background:#f7f3f8;min-height:320px;display:flex;align-items:center;justify-content:center}.photo img{width:100%;max-height:620px;object-fit:contain}.name{font:600 clamp(32px,5vw,58px)/1.08 Georgia,serif;color:#26003f;margin:0 0 16px}.cat{color:#e60091;font-size:11px;font-weight:800;letter-spacing:1.5px;text-transform:uppercase}.price{font-size:25px;font-weight:800;color:#5d1198;margin:20px 0}.old{text-decoration:line-through;color:#998e9f;font-size:14px;margin-left:10px;font-weight:400}.desc{font-size:15px;line-height:1.9;color:#6f6473;white-space:pre-line}.stock{font-weight:700;margin:18px 0}.btn{display:inline-block;background:#5d1198;color:#fff;padding:15px 22px;text-decoration:none;font-weight:800;font-size:11px;letter-spacing:1px}.meta{margin-top:28px;padding-top:20px;border-top:1px solid #eee5f0;font-size:12px;color:#6f6473}.notice{margin-top:30px;padding:18px;background:#faf7fb;border:1px solid #eee5f0;font-size:12px;line-height:1.7}@media(max-width:700px){.grid{grid-template-columns:1fr}.name{font-size:40px}}
 </style>
@@ -76,7 +76,7 @@ body{margin:0;font-family:Arial,sans-serif;color:#211525;background:#fff}main{ma
 <main>
 <div class="crumb"><a href="/">Home</a> / <a href="/collection.html">Shop</a> / ${esc(category)} / ${esc(p.name)}</div>
 <div class="grid">
-<div class="photo">${image ? `<img src="${esc(image)}" alt="${esc(p.name)}" loading="eager">` : "<span>Product image coming soon</span>"}</div>
+<div class="photo">${image ? `<img src="${esc(image)}" alt="${esc(imageAlt)}" loading="eager">` : "<span>Product image coming soon</span>"}</div>
 <section>
 <div class="cat">${esc(category)}</div>
 <h1 class="name">${esc(p.name)}</h1>
