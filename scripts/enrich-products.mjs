@@ -1,25 +1,18 @@
-import crypto from "node:crypto";
-
+// Safe SEO-only enrichment. Product descriptions, prices and image assets are never rewritten here.
+// Product publication must pass scripts/prepublish-version8.mjs first.
 const SUPABASE_URL=process.env.SUPABASE_URL;
 const SERVICE_KEY=process.env.SUPABASE_SERVICE_ROLE_KEY;
-const BING_KEY=process.env.BING_IMAGE_SEARCH_KEY||"";
-const SITE="https://phelineshaven.co.ke";
 if(!SUPABASE_URL||!SERVICE_KEY) throw new Error("SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY are required");
 const headers={apikey:SERVICE_KEY,Authorization:"Bearer "+SERVICE_KEY,"Content-Type":"application/json"};
 async function api(path,opt={}){const r=await fetch(SUPABASE_URL+path,{...opt,headers:{...headers,...(opt.headers||{})}});if(!r.ok)throw new Error(path+" -> "+r.status+" "+await r.text());return r.status===204?null:r.json();}
-const clean=s=>String(s||"").replace(/\s+/g," ").trim();
-const catText=c=>({"Beauty & Skincare":"beauty and skincare","Hair & Beauty Accessories":"haircare and beauty accessories","Women's Fashion":"women's fashion","Men's Fashion":"men's fashion"}[c]||String(c||"beauty and lifestyle").toLowerCase());
-function description(p,c){if(clean(p.description).length>=220)return clean(p.description);return `${p.name} is available at Pheline's Haven Kenya for shoppers looking for quality ${catText(c)} products. ${clean(p.description)||"Designed for practical everyday use, easy styling and confident shopping."}\\n\\nShop online in Kenya and check the latest price, stock availability and delivery options. Pheline's Haven serves customers in Nairobi, Eldoret and across Kenya.`.trim();}
-function title(p){return clean(p.seo_title)||(`${p.name} | Buy Online in Kenya | Pheline's Haven`).slice(0,65);}
-function seo(p,c){return clean(p.seo_description)||(`Shop ${p.name} by ${p.brand||"trusted brands"} at Pheline's Haven Kenya. See price, availability and delivery options for ${catText(c)} products.`).slice(0,160);}
-async function supplierImage(url){if(!url)return null;try{const r=await fetch(url,{headers:{"User-Agent":"Mozilla/5.0 PhelineHavenBot/1.0"}});if(!r.ok)return null;const h=await r.text();const m=h.match(/<meta[^>]+property=["']og:image["'][^>]+content=["']([^"']+)["']/i)||h.match(/<meta[^>]+content=["']([^"']+)["'][^>]+property=["']og:image["']/i);return m?.[1]||null;}catch{return null;}}
-async function bing(q){if(!BING_KEY)return null;const r=await fetch("https://api.bing.microsoft.com/v7.0/images/search?"+new URLSearchParams({q,count:"8",safeSearch:"Strict",imageType:"Photo"}),{headers:{"Ocp-Apim-Subscription-Key":BING_KEY}});if(!r.ok)return null;const j=await r.json();return (j.value||[]).find(x=>x.contentUrl)?.contentUrl||null;}
-async function download(url){const r=await fetch(url,{headers:{"User-Agent":"Mozilla/5.0 PhelineHavenBot/1.0"}});if(!r.ok)throw new Error("image download "+r.status);const type=(r.headers.get("content-type")||"").split(";")[0];if(!/^image\/(jpeg|png|webp|avif)$/.test(type))throw new Error("unsupported image type "+type);const b=Buffer.from(await r.arrayBuffer());if(b.length>12000000)throw new Error("image exceeds 12MB");return{b,type};}
-async function upload(slug,d){const ext={"image/jpeg":"jpg","image/png":"png","image/webp":"webp","image/avif":"avif"}[d.type]||"jpg";const path="products/"+slug+"."+ext;const r=await fetch(SUPABASE_URL+"/storage/v1/object/product-images/"+path,{method:"POST",headers:{...headers,"Content-Type":d.type,"x-upsert":"true"},body:d.b});if(!r.ok)throw new Error("storage upload "+r.status+" "+await r.text());return SUPABASE_URL+"/storage/v1/object/public/product-images/"+path;}
-const products=await api("/rest/v1/products?select=id,name,slug,brand,description,seo_title,seo_description,category_id,source_url,image_url&is_active=eq.true&order=updated_at.desc");
-const cats=await api("/rest/v1/categories?select=id,name");const cm=new Map(cats.map(c=>[String(c.id),c.name]));
-let ok=0,imgs=0,failed=0;
-for(const p of products){try{const c=cm.get(String(p.category_id))||"Beauty & Lifestyle";let image=p.image_url||null;if(!image){image=await supplierImage(p.source_url);if(!image)image=await bing((p.brand||"")+" "+p.name+" Kenya product photo");if(image){image=await upload(p.slug,await download(image));imgs++;}}
-await api("/rest/v1/products?id=eq."+encodeURIComponent(p.id),{method:"PATCH",headers:{"Prefer":"return=minimal"},body:JSON.stringify({description:description(p,c),seo_title:title(p),seo_description:seo(p,c),image_url:image,enrichment_status:image?"enriched":"needs_image",enriched_at:new Date().toISOString(),enrichment_error:null})});
-if(image){const rows=await api("/rest/v1/product_images?select=id&product_id=eq."+encodeURIComponent(p.id)+"&order=sort_order.asc&limit=1");if(!rows.length)await api("/rest/v1/product_images",{method:"POST",headers:{"Prefer":"return=minimal"},body:JSON.stringify({product_id:p.id,storage_path:image,alt_text:p.name,sort_order:0})});else await api("/rest/v1/product_images?id=eq."+encodeURIComponent(rows[0].id),{method:"PATCH",headers:{"Prefer":"return=minimal"},body:JSON.stringify({storage_path:image,alt_text:p.name})});}ok++;}catch(e){failed++;await api("/rest/v1/products?id=eq."+encodeURIComponent(p.id),{method:"PATCH",headers:{"Prefer":"return=minimal"},body:JSON.stringify({enrichment_status:"failed",enrichment_error:String(e).slice(0,500)})}).catch(()=>{});console.error("FAILED",p.name,e.message);}}
-console.log(JSON.stringify({products:products.length,enriched:ok,images_uploaded:imgs,failed},null,2));
+const clean=s=>String(s||"").replace(/\\s+/g," ").trim();
+const products=await api("/rest/v1/products?select=id,name,brand,description,seo_title,seo_description&is_active=eq.true&order=updated_at.desc");
+let updated=0,unchanged=0;
+for(const p of products){
+  const title=clean(p.seo_title)||(`${p.name} | Pheline's Haven Kenya`).slice(0,65);
+  const description=clean(p.seo_description)||(`Shop ${p.name} by ${p.brand||"trusted brands"} at Pheline's Haven Kenya. Check product details, price and availability.`).slice(0,160);
+  if(title===clean(p.seo_title)&&description===clean(p.seo_description)){unchanged++;continue;}
+  await api("/rest/v1/products?id=eq."+encodeURIComponent(p.id),{method:"PATCH",headers:{"Prefer":"return=minimal"},body:JSON.stringify({seo_title:title,seo_description:description})});
+  updated++;
+}
+console.log(JSON.stringify({products:products.length,seo_metadata_updated:updated,unchanged,descriptions_modified:0,prices_modified:0,images_modified:0},null,2));
