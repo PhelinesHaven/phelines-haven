@@ -16,3 +16,6 @@ Sources:
 - https://www.jumia.co.ke/beauty-styling-products/dr-davey/?page=1
 - https://www.jumia.co.ke/sadoer-2-in-1-vitamin-c-glowing-set-lotion-oil-328486332.html
 - https://www.jumia.co.ke/slp/ivory-glow-oil/
+
+
+> **Version 8 reconciliation note:** The historical figures above used observed online marketplace prices as reference inputs, not verified supplier acquisition costs. They are legacy records, not Version 8 prices. Do not treat those reference values as COGS, and do not automatically overwrite current live prices from this table. Any future repricing must use a verified supplier purchase cost and the Version 8 tier/rounding rules.
