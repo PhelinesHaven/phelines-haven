@@ -14,6 +14,13 @@ async function api(endpoint) {
 }
 const esc = s => String(s ?? "").replace(/[&<>"']/g, m => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#039;" }[m]));
 const text = s => String(s ?? "").replace(/\r?\n/g, " ").replace(/\s+/g, " ").trim();
+const clip = (value, max) => {
+  const s = text(value);
+  if (s.length <= max) return s;
+  const prefix = s.slice(0, max + 1);
+  const boundary = prefix.lastIndexOf(" ");
+  return (boundary >= Math.floor(max * 0.7) ? prefix.slice(0, boundary) : s.slice(0, max)).replace(/[\\s,.;:!?-]+$/, "");
+};
 const money = n => "KSh " + Number(n || 0).toLocaleString("en-KE");
 
 const products = await api("/rest/v1/products?select=id,name,slug,description,brand,sku,price,compare_at_price,stock_quantity,low_stock_threshold,seo_title,seo_description,category_id,image_url,created_at,updated_at&is_active=eq.true&order=name.asc");
@@ -33,8 +40,8 @@ for (const p of products) {
   const category = catMap.get(String(p.category_id))?.name || "Beauty & Lifestyle";
   const imageEntry = imageMap.get(p.id) || {};\n  const image = p.image_url || imageEntry.url || "";\n  const imageAlt = imageEntry.alt || p.name;
   const description = text(p.description || p.seo_description || ("Shop " + p.name + " in Kenya at Pheline's Haven."));
-  const title = text(p.seo_title || (p.name + " | Pheline's Haven Kenya")).slice(0, 65);
-  const seo = text(p.seo_description || description).slice(0, 160);
+  const title = clip(p.seo_title || (p.name + " | Pheline's Haven Kenya"), 65);
+  const seo = clip(p.seo_description || description, 160);
   const stock = Number(p.stock_quantity || 0);
   const availability = stock > 0 ? "https://schema.org/InStock" : "https://schema.org/OutOfStock";
   const schema = {
