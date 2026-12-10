@@ -26,7 +26,7 @@ async function load(){
  const ps=rows||[]; const ids=ps.map(x=>x.id);
  let ims=[]; if(ids.length){const r=await db.from("product_images").select("product_id,storage_path,sort_order").in("product_id",ids).order("sort_order");ims=r.data||[];}
  const map={};ims.forEach(i=>{if(!map[i.product_id])map[i.product_id]=img(i.storage_path)});
- document.getElementById("grid").innerHTML=ps.length?ps.map(p=>'<a class="card" href="product.html?product='+encodeURIComponent(p.slug)+'"><div class="photo">'+(map[p.id]?'<img loading="lazy" src="'+esc(map[p.id])+'" alt="'+esc(p.name)+'">':"")+'</div><div class="name">'+esc(p.name)+'</div><div class="price">'+money(p.price)+'</div></a>').join(""):'<div class="state">No products are currently listed in this category.</div>';
+ document.getElementById("grid").innerHTML=ps.length?ps.map(p=>'<a class="card" href="/product/'+encodeURIComponent(p.slug)+'/"><div class="photo">'+(map[p.id]?'<img loading="lazy" src="'+esc(map[p.id])+'" alt="'+esc(p.name)+'">':"")+'</div><div class="name">'+esc(p.name)+'</div><div class="price">'+money(p.price)+'</div></a>').join(""):'<div class="state">No products are currently listed in this category.</div>';
  const ld=document.createElement("script");ld.type="application/ld+json";ld.textContent=JSON.stringify({"@context":"https://schema.org","@type":"CollectionPage","name":"Beauty & Skincare | Pheline's Haven Kenya","description":"Shop beauty and skincare products in Kenya at Pheline's Haven. Compare skincare, body care, makeup and everyday beauty essentials.","url":location.href});document.head.appendChild(ld);
 }
 load();
