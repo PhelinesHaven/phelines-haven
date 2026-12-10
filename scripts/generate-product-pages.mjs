@@ -128,6 +128,6 @@ for (const u of urls) {
 }
 sm += "</urlset>\n";
 fs.writeFileSync("product-sitemap.xml", sm);
-fs.writeFileSync("sitemap-products.xml", sm);\nfs.writeFileSync("sitemap-products.xml", sm);
+fs.writeFileSync("sitemap-products.xml", sm)
 fs.writeFileSync("product-names.json", JSON.stringify(products.filter(p => p.slug).map(p => ({ name: p.name, sku: p.sku, brand: p.brand, slug: p.slug })), null, 2) + "\n");
 console.log("Generated", urls.length, "SEO product pages with related static links.");
