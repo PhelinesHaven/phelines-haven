@@ -1,3 +1,5 @@
+import fs from "node:fs";
+import path from "node:path";
 import test from "node:test";
 import assert from "node:assert/strict";
 import { version8Price, validateProduct, findDuplicate, assertPhotoQueue, assertImageKitUrl, descriptionBackupPatch, publicationStatuses, assertBatchSize } from "../scripts/version-8.mjs";
@@ -55,3 +57,12 @@ test("publication reports database, deployment and Google indexing separately", 
 });
 
 test("batch sizing targets 40-50 without a catalogue-wide cap", () => { assert.doesNotThrow(() => assertBatchSize(Array(40).fill({}))); assert.doesNotThrow(() => assertBatchSize(Array(50).fill({}))); assert.throws(() => assertBatchSize(Array(39).fill({})), /40–50/); assert.throws(() => assertBatchSize(Array(51).fill({})), /40–50/); });
+
+test("no other publishing script contains a legacy flat 30 percent price formula", () => {
+  const dir = new URL("../scripts/", import.meta.url);
+  const files = fs.readdirSync(dir).filter(name => name.endsWith(".mjs") && name !== "version-8.mjs");
+  for (const name of files) {
+    const source = fs.readFileSync(new URL(name, dir), "utf8");
+    assert.doesNotMatch(source, /(?:0\\.3\\s*\\*|\\*\\s*1\\.3|30\\s*%\\s*markup)/i, name + " contains a legacy flat 30% markup fallback");
+  }
+});
