@@ -12,7 +12,7 @@ permissions:
 
 # Serialize deployments; do not cancel an in-flight Pages deployment on a newer push.
 concurrency:
-  group: pages
+  group: phelines-haven-pages-deploy
   cancel-in-progress: false
 
 jobs:
