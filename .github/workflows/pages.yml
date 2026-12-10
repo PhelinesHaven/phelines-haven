@@ -34,7 +34,7 @@ jobs:
         run: node scripts/generate-sitemap.mjs
 
       - name: Restore custom domain marker
-        run: printf '%s\\n' 'phelineshaven.co.ke' > CNAME
+        run: printf '%s\n' 'phelineshaven.co.ke' > CNAME
 
       - name: Verify site entrypoint and custom domain
         run: |
@@ -43,8 +43,8 @@ jobs:
           ls -la index.html CNAME
           test -s index.html
           test -f CNAME
-          domain="$(tr -d '\\r\\n' < CNAME)"
-          printf 'Verified custom domain: <%s>\\n' "$domain"
+          domain="$(cat CNAME)"
+          printf 'Verified custom domain: <%s>\n' "$domain"
           test "$domain" = "phelineshaven.co.ke"
 
       - name: Upload site
