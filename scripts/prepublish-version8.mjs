@@ -11,13 +11,19 @@ assertBatchSize(candidates);
 const namesPath = "product-names.json";
 const nameProducts = fs.existsSync(namesPath) ? JSON.parse(fs.readFileSync(namesPath, "utf8")) : await (async()=>{const r=await fetch(SITE+"/product-names.json");if(!r.ok)throw new Error("product-names.json duplicate index is required.");return r.json();})();
 const nameList = Array.isArray(nameProducts) ? nameProducts : (nameProducts.products || []);
-const sitemapPath = fs.existsSync("sitemap-products.xml") ? "sitemap-products.xml" : fs.existsSync("product-sitemap.xml") ? "product-sitemap.xml" : null;
+let sitemapPath = fs.existsSync("sitemap-products.xml") ? "sitemap-products.xml" : fs.existsSync("product-sitemap.xml") ? "product-sitemap.xml" : null;
+let sitemapXml;
+if (sitemapPath) sitemapXml = fs.readFileSync(sitemapPath, "utf8");
+else {
+  let response = await fetch(SITE + "/sitemap-products.xml");
+  if (!response.ok) response = await fetch(SITE + "/product-sitemap.xml");
+  if (!response.ok) throw new Error("A generated product sitemap is required for duplicate checks.");
+  sitemapPath = "live product sitemap";
+  sitemapXml = await response.text();
+}
 const sitemapProducts = [];
-if (sitemapPath) {
-  const xml = fs.readFileSync(sitemapPath, "utf8");
-  for (const match of xml.matchAll(/<loc>[^<]*\/product\/([^/<]+)\/?<\/loc>/g)) {
-    sitemapProducts.push({ slug: match[1].replace(/&amp;/g, "&") });
-  }
+for (const match of sitemapXml.matchAll(/<loc>[^<]*\\/product\\/([^/<]+)\\/?<\\/loc>/g)) {
+  sitemapProducts.push({ slug: match[1].replace(/&amp;/g, "&") });
 }
 const queuePath = "data/photo-queue.txt";
 if (fs.existsSync(queuePath)) assertPhotoQueue(fs.readFileSync(queuePath, "utf8").split(/\r?\n/));
