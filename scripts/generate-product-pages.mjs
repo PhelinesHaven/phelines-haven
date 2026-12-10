@@ -21,7 +21,7 @@ const images = await api("/rest/v1/product_images?select=product_id,storage_path
 const categories = await api("/rest/v1/categories?select=id,name,slug");
 const catMap = new Map(categories.map(c => [String(c.id), { name: c.name, slug: c.slug }]));
 const imageMap = new Map();
-for (const i of images) if (!imageMap.has(i.product_id) && i.storage_path) imageMap.set(i.product_id, { url: /^https?:\\/\\//i.test(i.storage_path) ? i.storage_path : SUPABASE_URL + "/storage/v1/object/public/product-images/" + String(i.storage_path).replace(/^\\/+/, ""), alt: text(i.alt_text) });
+for (const i of images) if (!imageMap.has(i.product_id) && i.storage_path) { const rawPath = String(i.storage_path); const imageUrl = rawPath.startsWith("https://") || rawPath.startsWith("http://") ? rawPath : SUPABASE_URL + "/storage/v1/object/public/product-images/" + rawPath.replace(/^\/+/, ""); imageMap.set(i.product_id, { url: imageUrl, alt: text(i.alt_text) }); }
 
 fs.rmSync("product", { recursive: true, force: true });
 fs.mkdirSync("product", { recursive: true });
