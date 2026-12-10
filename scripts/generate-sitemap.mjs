@@ -12,5 +12,5 @@ let xml='<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitem
 for(const u of urls)xml+=`  <url><loc>${esc(u)}</loc></url>\n`;
 xml+="</urlset>\n";
 await import("node:fs/promises").then(fs=>fs.writeFile("sitemap.xml",xml));
-await import("node:fs/promises").then(fs=>fs.writeFile("robots.txt",`User-agent: *\nAllow: /\n\nSitemap: ${SITE}/sitemap.xml\nSitemap: ${SITE}/product-sitemap.xml\n`));
+await import("node:fs/promises").then(fs=>fs.writeFile("robots.txt",`User-agent: *\nAllow: /\n\nSitemap: ${SITE}/sitemap.xml\nSitemap: ${SITE}/product-sitemap.xml\nSitemap: ${SITE}/sitemap-products.xml\n`));
 console.log("Generated sitemap with",urls.size,"URLs.");
