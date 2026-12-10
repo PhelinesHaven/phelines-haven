@@ -36,7 +36,7 @@ test("ImageKit URL validation", () => {
   assert.throws(() => assertImageKitUrl("http://ik.imagekit.io/item.jpg"),/ImageKit/);
 });
 test("pre-publish rejects unverified supplier cost and incomplete product metadata", () => {
-  const base={name:"Glow Oil",slug:"glow-oil",brand:"Davey",pack_size:"200ml",supplier_name:"Supplier",supplier_url:"https://supplier.example/item",kenyan_available:true,pcpb_required:false,supplier_cost:1668,supplier_cost_verified:true,image_url:"https://ik.imagekit.io/shop/glow.jpg"};
+  const base={name:"Glow Oil",slug:"glow-oil",brand:"Davey",pack_size:"200ml",supplier_name:"Supplier",supplier_url:"https://supplier.example/item",kenyan_available:true,pcpb_required:false,supplier_cost:1668,supplier_cost_verified:true,image_url:"https://ik.imagekit.io/shop/glow.jpg",image_matches_product:true};
   assert.equal(validateProduct(base).selling_price,2150);
   assert.throws(()=>validateProduct({...base,supplier_cost_verified:false}),/Verified supplier purchase cost/);
   assert.throws(()=>validateProduct({...base,image_url:"https://example.com/a.jpg"}),/ImageKit/);
