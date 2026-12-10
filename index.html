@@ -82,6 +82,43 @@ header{position:sticky;top:0}.head{height:74px;grid-template-columns:46px 1fr 92
 .mobile-line{display:flex;justify-content:space-between;align-items:center;padding:15px 0;border-bottom:1px solid #ded7cd;font-size:9px;color:#4d463f}.mobile-care{display:flex;align-items:center;gap:10px;border:1px solid #ded7cd;padding:13px 10px;color:#211b18}.mobile-care>span{color:#278b68;font-size:16px}.mobile-care div{flex:1}.mobile-care strong{display:block;font-size:9px;font-weight:500}.mobile-care small{display:block;font-size:7px;color:#857c74;margin-top:4px}.mobile-care>b{font-weight:400}
 .mobile-bag{position:fixed;left:14px;bottom:14px;width:min(402px,calc(100vw - 28px));background:#151412;color:#fff;padding:14px 12px;display:grid;grid-template-columns:24px 1fr auto 20px;align-items:center;gap:7px;box-shadow:0 8px 25px #0004;z-index:10}.mobile-bag strong{font-size:9px;font-weight:500}.mobile-bag small{font-size:7px;color:#a9a29b}.mobile-bag b{font-weight:400}
 @media(min-width:651px){.mobile-drawer,.mobile-drawer-overlay{display:none!important}}
+
+/* Premium storefront refinement */
+:root{--purple:#5d1198;--deep:#24102f;--magenta:#d72b91;--ink:#211525;--muted:#756b78;--line:#eee8ef;--cream:#fbf9fc}
+body{letter-spacing:.005em;-webkit-font-smoothing:antialiased}
+.topbar{font-size:9px;letter-spacing:1.35px}
+header{box-shadow:0 3px 18px rgba(36,16,47,.035)}
+.nav a{transition:color .2s ease}
+.btn,.add,.filter,.icon{transition:all .2s ease}
+.btn{border-radius:3px;min-height:48px}
+.hero{background:linear-gradient(115deg,#fbf8fc 0%,#f7f0f8 100%)}
+.hero-copy{padding-top:82px;padding-bottom:82px}
+.hero p{font-size:13px;max-width:480px}
+.section-head h2,.story-copy h2,.deal-copy h3{letter-spacing:-.025em}
+.cat,.deal,.photo{border-radius:4px}
+.cat img,.deal img,.photo img{transition:transform .55s cubic-bezier(.2,.7,.2,1)}
+.product{min-width:0}
+.product .info h3{line-height:1.25;min-height:2.5em}
+.photo{box-shadow:0 5px 18px rgba(36,16,47,.035)}
+.add{border-radius:2px;min-height:34px}
+.add:disabled{opacity:.45;cursor:not-allowed}
+.heart{box-shadow:0 3px 12px #24102f14}
+.review{border:1px solid #f0eaf1;border-radius:4px}
+.drawer{box-shadow:-16px 0 45px rgba(36,16,47,.12)}
+.cartrow img{border-radius:3px;background:#f7f3f8}
+.toast{border-radius:3px}
+@media(max-width:650px){
+ .hero-copy{padding-top:46px;padding-bottom:42px}
+ .hero-image{min-height:340px}
+ .products{gap:24px 10px}
+ .product .info h3{font-size:15px;min-height:2.6em}
+ .product-row{align-items:flex-start;flex-direction:column}
+ .product-row>div:last-child{width:100%}
+ .product-row .add{flex:1}
+ .product-row>div:last-child{display:flex!important}
+ .section{padding:48px 0}
+}
+
 </style>
 <!-- SEO_PRODUCT_SCHEMA_START -->
 <script type="application/ld+json" id="product-structured-data">{"@context":"https://schema.org","@graph":[]}</script>
@@ -328,7 +365,7 @@ const P=[
 {id:"fallback-3",n:"Statement Dress",slug:"statement-dress",c:"Women",p:4200,i:"https://images.unsplash.com/photo-1496747611176-843222e1e57c?auto=format&fit=crop&w=900&q=88",stock:100},
 {id:"fallback-4",n:"Classic Sneakers",slug:"classic-sneakers",c:"Shoes & Bags",p:3900,i:"https://images.unsplash.com/photo-1542291026-7eec264c27ff?auto=format&fit=crop&w=900&q=88",stock:100}
 ];
-let cat="All",bag=[],productSlug=new URLSearchParams(location.search).get("product");
+let cat="All",bag=(()=>{try{const v=JSON.parse(localStorage.getItem("ph_cart_v1")||"[]");return Array.isArray(v)?v.filter(x=>x&&x.id&&Number.isInteger(Number(x.q))&&Number(x.q)>0):[]}catch{return []}})(),productSlug=new URLSearchParams(location.search).get("product");
 const money=n=>"KSh "+Number(n||0).toLocaleString("en-KE");
 function handleProductImageError(img){try{const list=JSON.parse(decodeURIComponent(img.dataset.fallbacks||"%5B%5D"));const next=list.shift();img.dataset.fallbacks=encodeURIComponent(JSON.stringify(list));if(next){img.src=next;return;}}catch(e){}img.onerror=null;img.classList.add("image-unavailable");img.src=NO_PRODUCT_IMAGE;}
 const NO_PRODUCT_IMAGE="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 400 480%27%3E%3Crect width=%27400%27 height=%27480%27 fill=%27%23f7f5f7%27/%3E%3Cpath d=%27M150 205h100v80H150z%27 fill=%27none%27 stroke=%27%23c9bdcc%27 stroke-width=%276%27/%3E%3Ccircle cx=%27180%27 cy=%27230%27 r=%2710%27 fill=%27%23c9bdcc%27/%3E%3Cpath d=%27m155 275 30-30 20 20 15-15 25 25%27 fill=%27none%27 stroke=%27%23c9bdcc%27 stroke-width=%276%27/%3E%3Ctext x=%27200%27 y=%27325%27 text-anchor=%27middle%27 font-family=%27Arial%27 font-size=%2716%27 fill=%27%237b6b80%27%3EPHOTO UNAVAILABLE%3C/text%3E%3C/svg%3E";
@@ -350,11 +387,11 @@ function clearFilters(){["minPrice","maxPrice"].forEach(id=>{const e=document.ge
 function scrollToSection(id){const e=document.getElementById(id);if(e)window.scrollTo({top:Math.max(0,e.getBoundingClientRect().top+window.scrollY-80),behavior:"smooth"})}
 function toast(s){const t=document.getElementById("toast");if(!t)return;t.textContent=s;t.classList.add("show");clearTimeout(window.tt);window.tt=setTimeout(()=>t.classList.remove("show"),1800)}
 function add(id){const x=bag.find(i=>String(i.id)===String(id));if(x)x.q++;else bag.push({id:String(id),q:1});update();toast("Added to your bag ♡")}
-function update(){const cart=document.getElementById("cart"),total=document.getElementById("total");if(!cart||!total)return;cart.innerHTML=bag.length?bag.map(x=>{const p=P.find(y=>String(y.id)===String(x.id));return p?`<div class="cartrow"><img src="${p.i||NO_PRODUCT_IMAGE}" data-fallbacks="${encodeURIComponent(JSON.stringify(p.fallbacks||[]))}" referrerpolicy="no-referrer" onerror="handleProductImageError(this)" alt=""><div style="flex:1"><h4>${p.n}</h4><small>${money(p.p)}</small><div class="qty"><button onclick="change('${x.id}',-1)">−</button>${x.q}<button onclick="change('${x.id}',1)">+</button></div></div></div>`:""}).join(""):'<div class="empty">Your bag is waiting for something beautiful.</div>';total.textContent=money(bag.reduce((s,x)=>{const p=P.find(y=>String(y.id)===String(x.id));return s+(p?p.p*x.q:0)},0))}
+function update(){try{localStorage.setItem("ph_cart_v1",JSON.stringify(bag));}catch(e){}const cart=document.getElementById("cart"),total=document.getElementById("total");if(!cart||!total)return;cart.innerHTML=bag.length?bag.map(x=>{const p=P.find(y=>String(y.id)===String(x.id));return p?`<div class="cartrow"><img src="${p.i||NO_PRODUCT_IMAGE}" data-fallbacks="${encodeURIComponent(JSON.stringify(p.fallbacks||[]))}" referrerpolicy="no-referrer" onerror="handleProductImageError(this)" alt=""><div style="flex:1"><h4>${p.n}</h4><small>${money(p.p)}</small><div class="qty"><button onclick="change('${x.id}',-1)">−</button>${x.q}<button onclick="change('${x.id}',1)">+</button></div></div></div>`:""}).join(""):'<div class="empty">Your bag is waiting for something beautiful.</div>';total.textContent=money(bag.reduce((s,x)=>{const p=P.find(y=>String(y.id)===String(x.id));return s+(p?p.p*x.q:0)},0))}
 function change(id,d){const x=bag.find(i=>String(i.id)===String(id));if(!x)return;x.q+=d;bag=bag.filter(i=>i.q>0);update()}
 function openCart(){document.getElementById("drawer")?.classList.add("open");update()}
 function closeCart(){document.getElementById("drawer")?.classList.remove("open")}
-function checkout(){if(!bag.length)return toast("Your bag is empty");window.open("https://wa.me/254116400947?text="+encodeURIComponent("Hello Pheline's Haven! I'd like to enquire about:\n"+bag.map(x=>{const p=P.find(y=>String(y.id)===String(x.id));return p?p.n+" x"+x.q+" — "+money(p.p*x.q):""}).join("\n")),"_blank")}
+function checkout(){if(!bag.length)return toast("Your bag is empty");try{localStorage.setItem("ph_cart_v1",JSON.stringify(bag));}catch(e){}location.href="/checkout.html"}
 function whatsappProduct(id){const p=P.find(x=>String(x.id)===String(id));if(!p)return;window.open("https://wa.me/254116400947?text="+encodeURIComponent("Hello Pheline's Haven! I'd like to enquire about:\n\nProduct: "+p.n+"\nCategory: "+p.c+"\nPrice: "+money(p.p)+"\nAvailability: "+(p.stock>0?"In stock":"OUT OF STOCK")+"\nSKU: "+(p.sku||"Not listed")+"\nDescription: "+(p.d||"")+"\n\nProduct link: "+location.origin+"/product/"+encodeURIComponent(p.slug)+"/"),"_blank")}
 function openMobileDrawer(){document.getElementById("mobileDrawer")?.classList.add("open");document.getElementById("mobileDrawerOverlay")?.classList.add("open");document.body.style.overflow="hidden"}
 function closeMobileDrawer(){document.getElementById("mobileDrawer")?.classList.remove("open");document.getElementById("mobileDrawerOverlay")?.classList.remove("open");document.body.style.overflow=""}
