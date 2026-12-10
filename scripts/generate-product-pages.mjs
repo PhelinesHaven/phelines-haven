@@ -39,7 +39,8 @@ for (const p of products) {
   const url = SITE + "/product/" + encodeURIComponent(p.slug) + "/";
   const category = catMap.get(String(p.category_id))?.name || "Beauty & Lifestyle";
   const imageEntry = imageMap.get(p.id) || {};
-  const image = p.image_url || imageEntry.url || "";\n  const imageAlt = imageEntry.alt || p.name;
+  const image = p.image_url || imageEntry.url || "";
+  const imageAlt = imageEntry.alt || p.name;
   const description = text(p.description || p.seo_description || ("Shop " + p.name + " in Kenya at Pheline's Haven."));
   const title = clip(p.seo_title || (p.name + " | Pheline's Haven Kenya"), 65);
   const seo = clip(p.seo_description || description, 160);
