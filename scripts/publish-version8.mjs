@@ -38,7 +38,7 @@ for(const candidate of candidates){
 }
 let activated=0;
 for(const p of prepared){
-  const row={category_id:p.category_id,name:p.name,slug:p.slug,description:p.description||"",brand:p.brand,price:p.selling_price,sku:p.sku||null,source_url:p.supplier_url,image_url:p.image_url,supplier_cost:p.supplier_cost,supplier_cost_verified:true,supplier_name:p.supplier_name,supplier_url:p.supplier_url,pack_size:p.pack_size,kenyan_available:true,pcpb_required:p.pcpb_required??false,pcpb_registered:p.pcpb_registered??null,pcpb_registration_number:p.pcpb_registration_number??null,image_matches_product:true,is_active:true};
+  const row={category_id:p.category_id,name:p.name,slug:p.slug,description:p.description||"",brand:p.brand,price:p.selling_price,sku:p.sku||null,code:p.code||null,active_ingredient:p.active_ingredient||null,model:p.model||null,source_url:p.supplier_url,image_url:p.image_url,supplier_cost:p.supplier_cost,supplier_cost_verified:true,supplier_name:p.supplier_name,supplier_url:p.supplier_url,pack_size:p.pack_size,kenyan_available:true,pcpb_required:p.pcpb_required??false,pcpb_registered:p.pcpb_registered??null,pcpb_registration_number:p.pcpb_registration_number??null,image_matches_product:true,is_active:true};
   if(Number.isInteger(p.stock_quantity)) row.stock_quantity=p.stock_quantity;
   const response=await fetch(base.replace(/\/$/,"")+"/rest/v1/products",{method:"POST",headers:{...headers,Prefer:"return=representation"},body:JSON.stringify(row)});
   if(!response.ok) throw new Error("Database insert failed after "+activated+" activations: "+response.status+" "+await response.text());
