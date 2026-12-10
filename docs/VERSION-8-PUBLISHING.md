@@ -16,7 +16,7 @@ No batch size is a catalogue-wide cap. The 40–50 rule is the target size for a
 
 The prior `source_price` field is not automatically treated as verified COGS. Historical catalog update notes retain their old figures for audit history but explicitly mark the old flat-30% values as non-authoritative. Existing live prices are not mass-updated.
 
-The scheduled enrichment script is SEO-metadata-only: it does not change descriptions, prices, or images. Existing descriptions therefore remain untouched; the helper `descriptionBackupPatch` supplies a backup-first patch for any future description edit.
+The scheduled enrichment script is SEO-metadata-only: it does not change descriptions, prices, or images. Existing descriptions therefore remain untouched. A Supabase `BEFORE UPDATE OF description` trigger now copies the old description into `description_backup` automatically before any future description change; the helper `descriptionBackupPatch` also provides a backup-first patch for script-side updates.
 
 ## SEO and verification
 
