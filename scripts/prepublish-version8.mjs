@@ -1,6 +1,6 @@
 // Dry-run Version 8 pre-publish gate. No database writes are performed here.
 import fs from "node:fs";
-import { validateProduct, findDuplicate, assertPhotoQueue, assertBatchSize } from "./version-8.mjs";
+import { SITE, validateProduct, findDuplicate, assertPhotoQueue, assertBatchSize } from "./version-8.mjs";
 
 const inputPath = process.env.VERSION8_PRODUCTS_FILE || "data/version-8-batch.json";
 if (!fs.existsSync(inputPath)) throw new Error(`Missing candidate batch file: ${inputPath}`);
@@ -9,7 +9,7 @@ if (!Array.isArray(candidates) || candidates.length === 0) throw new Error("Cand
 assertBatchSize(candidates);
 
 const namesPath = "product-names.json";
-const nameProducts = fs.existsSync(namesPath) ? JSON.parse(fs.readFileSync(namesPath, "utf8")) : [];
+const nameProducts = fs.existsSync(namesPath) ? JSON.parse(fs.readFileSync(namesPath, "utf8")) : await (async()=>{const r=await fetch(SITE+"/product-names.json");if(!r.ok)throw new Error("product-names.json duplicate index is required.");return r.json();})();
 const nameList = Array.isArray(nameProducts) ? nameProducts : (nameProducts.products || []);
 const sitemapPath = fs.existsSync("sitemap-products.xml") ? "sitemap-products.xml" : fs.existsSync("product-sitemap.xml") ? "product-sitemap.xml" : null;
 const sitemapProducts = [];
