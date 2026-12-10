@@ -23,7 +23,6 @@ export function findDuplicate(product, sources = []) {
   if (!candidate.size) throw new Error("Product has no usable identity fields.");
   for (const source of sources) {
     for (const existing of source.products ?? []) {
-      const matches = productIdentities(existing).filter(x => candidate.has(x));
       const matches = identityFields.filter(key => norm(product?.[key]) && norm(product?.[key]) === norm(existing?.[key]));
       if (matches.length) return { source: source.name, product: existing, matches };
     }
