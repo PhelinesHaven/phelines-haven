@@ -22,7 +22,8 @@ test("missing, null, zero, retail-estimate and unverified costs are rejected", (
 });
 test("duplicate detector checks every identity field across each source", () => {
   const p={name:"Glow Oil",brand:"Davey",pack_size:"200ml",slug:"glow-oil"};
-  assert.equal(findDuplicate(p,[{name:"Supabase",products:[{sku:"X1"}]},{name:"product-names.json",products:[{name:"Different",brand:"Davey"}]}]).source,"product-names.json");
+  assert.equal(findDuplicate(p,[{name:"Supabase public.products",products:[{name:"Glow Oil"}]}]).source,"Supabase public.products");
+  assert.equal(findDuplicate(p,[{name:"product-names.json",products:[{name:"Different",brand:"Davey"}]}]).source,"product-names.json");
   assert.equal(findDuplicate(p,[{name:"sitemap-products.xml",products:[{slug:"glow-oil"}]}]).source,"sitemap-products.xml");
   assert.equal(findDuplicate(p,[]),null);
 });
@@ -42,6 +43,7 @@ test("pre-publish rejects unverified supplier cost and incomplete product metada
   assert.throws(()=>validateProduct({...base,image_url:"https://example.com/a.jpg"}),/ImageKit/);
   assert.throws(()=>validateProduct({...base,pack_size:""}),/pack_size/);
   assert.throws(()=>validateProduct({...base,pcpb_required:true}),/PCPB/);
+  assert.throws(()=>validateProduct({...base,image_matches_product:false}),/Exact product/);
 });
 test("description backup is preserved before update", () => {
   assert.deepEqual(descriptionBackupPatch({description:"old"}, "new"),{description_backup:"old",description:"new"});
