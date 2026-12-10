@@ -428,7 +428,7 @@ async function loadLiveProducts(){
   (images||[]).forEach(img=>{const k=String(img.product_id);if(!imagesByProduct[k])imagesByProduct[k]=[];imagesByProduct[k].push(img)});
   P.splice(0,P.length,...products.map(p=>{
    const productImages=(imagesByProduct[String(p.id)]||[]).sort((a,b)=>(a.sort_order||0)-(b.sort_order||0));
-   const imageCandidates=productImages.map(x=>String(x.storage_path||"").trim()).filter(x=>/^https?:\/\//i.test(x));
+   const imageCandidates=productImages.map(x=>{const raw=String(x.storage_path||"").trim();return /^https?:\/\//i.test(raw)?raw:(raw?SUPABASE_URL+"/storage/v1/object/public/product-images/"+raw.replace(/^\/+/, ""):"")}).filter(Boolean);
    if(p.image_url&&/^https?:\/\//i.test(p.image_url)&&!imageCandidates.includes(p.image_url))imageCandidates.push(p.image_url);
    const category=categoryById[String(p.category_id)]||"New In";
    const imageUrl=imageCandidates[0]||"";
@@ -445,7 +445,7 @@ async function loadLiveProducts(){
 }
 loadLiveProducts();
 </script>
-</body></html>
+
 
 <section class="newsletter zuri-newsletter"><span class="eyebrow" style="color:#fff3d7">EXCLUSIVE OFFER</span><h2>15% off your<br>first order</h2><p>Join the Haven community for new arrivals, exclusive edits and a welcome treat.</p><form class="signup" onsubmit="subscribe(event)"><input required type="email" placeholder="Your email address"><button>Join →</button></form></section>
 
@@ -456,79 +456,5 @@ loadLiveProducts();
 <footer id="contact"><div class="wrap foot"><div><img class="foot-logo" src="./assets/file_00000000c4ac82089b4d548c0c56ec8b.png" alt="Pheline's Haven" onerror="this.onerror=null;this.src='https://raw.githubusercontent.com/PhelinesHaven/phelines-haven/main/assets/file_00000000c4ac82089b4d548c0c56ec8b.png';"><p>Beauty · Fashion · Lifestyle<br>Women · Men · Kids<br>Kenya</p></div><div><h4>Shop</h4><a href="#shop" onclick="scrollToSection('shop');return false">All products</a><a href="#categories" onclick="scrollToSection('categories');return false">Categories</a><a href="#deals" onclick="scrollToSection('deals');return false">Deals</a><a href="#story" onclick="scrollToSection('story');return false">Our story</a><a href="blog.html">Journal</a></div><div><h4>Categories</h4><a href="#shop" onclick="setCat('Women')">Women</a><a href="#shop" onclick="setCat('Men')">Men</a><a href="#shop" onclick="setCat('Kids')">Kids</a><a href="#shop" onclick="setCat('Beauty')">Beauty</a><a href="#shop" onclick="setCat('Shoes')">Shoes & bags</a></div><div><h4>Haven care</h4><p>Questions about products, delivery or an order? Contact us through WhatsApp and we'll help you choose.</p><p><strong>Call or WhatsApp:</strong><br><a href="tel:+254116400947">+254 116 400 947</a><br><a href="https://wa.me/254116400947" target="_blank" rel="noopener">Chat on WhatsApp →</a></p><p>Secure checkout and order confirmation are being connected as the store grows.</p></div></div><div class="wrap copy"><span>© 2026 Pheline's Haven</span><span>Beauty · Fashion · Lifestyle · Kenya</span></div></footer>
 
 <div class="drawer-bg" id="drawer" onclick="if(event.target===this)closeCart()"><aside class="drawer"><div class="drawer-top"><h2>Your bag</h2><button class="close" onclick="closeCart()">×</button></div><div id="cart"></div><div class="total"><span>Subtotal</span><span id="total">KSh 0</span></div><button class="btn" style="width:100%" onclick="checkout()">Send order enquiry →</button></aside></div><div class="toast" id="toast"></div>
-
-<script>
-const SUPABASE_URL="https://fuckvbsuhjdknguutnxc.supabase.co";
-const SUPABASE_KEY="sb_publishable_xnx5yh1HPcxZlCMF86d2Ow_v-B49rj8";
-const categoryMap={"Women's Fashion":"Women","Men's Fashion":"Men","Kids' Fashion":"Kids","Beauty & Skincare":"Beauty","Hair & Beauty Accessories":"Accessories","Shoes & Bags":"Shoes & Bags","Women's Formal Shoes":"Women Formal","Women's Casual Shoes":"Women Casual","Men's Formal Shoes":"Men Formal","Men's Casual Shoes":"Men Casual","Sneakers & Sports":"Sneakers & Sports","Boots":"Boots","Sandals & Slides":"Sandals & Slides","Kids' Shoes":"Kids Shoes","School Shoes":"School Shoes","Safety & Work Shoes":"Safety & Work Shoes"};
-const P=[
-{id:"fallback-1",n:"Glow Ritual Serum",slug:"glow-ritual-serum",c:"Beauty",p:1850,i:"https://images.unsplash.com/photo-1608248543803-ba4f8c70ae0b?auto=format&fit=crop&w=900&q=88",stock:100},
-{id:"fallback-2",n:"Signature Lip Edit",slug:"signature-lip-edit",c:"Beauty",p:1450,i:"https://images.unsplash.com/photo-1586495777744-4413f21062fa?auto=format&fit=crop&w=900&q=88",stock:100},
-{id:"fallback-3",n:"Statement Dress",slug:"statement-dress",c:"Women",p:4200,i:"https://images.unsplash.com/photo-1496747611176-843222e1e57c?auto=format&fit=crop&w=900&q=88",stock:100},
-{id:"fallback-4",n:"Classic Sneakers",slug:"classic-sneakers",c:"Shoes & Bags",p:3900,i:"https://images.unsplash.com/photo-1542291026-7eec264c27ff?auto=format&fit=crop&w=900&q=88",stock:100}
-];
-let cat="All",bag=[],productSlug=new URLSearchParams(location.search).get("product");
-const money=n=>"KSh "+Number(n||0).toLocaleString("en-KE");
-function renderPicks(){const el=document.getElementById("featuredPicks");if(!el)return;const picks=P.filter(p=>Number(p.stock)>0).slice(0,4);el.innerHTML=picks.map(p=>`<a class="pick-row" href="/product/${encodeURIComponent(p.slug)}/"><img src="${p.i||""}" alt="${p.n}"><span>${p.n}</span><b>→</b></a>`).join("")||'<p>New arrivals coming soon.</p>'}
-function render(){
- const el=document.getElementById("products");if(!el)return;
- const q=(document.getElementById("search")?.value||"").toLowerCase().trim(),min=Number(document.getElementById("minPrice")?.value||0),max=Number(document.getElementById("maxPrice")?.value||0),stockOnly=!!document.getElementById("inStockOnly")?.checked;
- let items=P.filter(x=>(cat==="All"||x.c===cat)&&(x.n+" "+x.c+" "+(x.brand||"")).toLowerCase().includes(q)&&Number(x.p)>=min&&(!max||Number(x.p)<=max)&&(!stockOnly||Number(x.stock)>0));
- const sort=document.getElementById("sortProducts")?.value||"featured";
- if(sort==="price-low")items.sort((a,b)=>a.p-b.p);if(sort==="price-high")items.sort((a,b)=>b.p-a.p);if(sort==="name")items.sort((a,b)=>a.n.localeCompare(b.n));
- if(productSlug)items=items.filter(x=>x.slug===productSlug);
- el.innerHTML=items.length?items.map(x=>`<article class="product" style="cursor:pointer" onclick="openProduct('${String(x.slug).replace(/'/g,"\\'")}')"><div class="photo"><img src="${x.i||""}" alt="${x.n}" loading="lazy"><span class="badge">PHELINE'S HAVEN</span><button type="button" class="heart" onclick="event.stopPropagation();toast('Saved to your wishlist ♡')">♡</button></div><div class="info"><small>${x.c}</small><h3>${x.n}</h3><div class="product-row"><div><b class="price">${money(x.p)}</b>${x.compare_at_price?'<span style="margin-left:7px;color:#998e9f;text-decoration:line-through;font-size:8px">'+money(x.compare_at_price)+"</span>":""}${Number(x.stock)<=Number(x.low_stock_threshold||0)?'<span style="display:block;color:var(--magenta);font-size:7px;font-weight:800;margin-top:5px">'+(Number(x.stock)===0?"OUT OF STOCK":"Only "+x.stock+" left")+"</span>":""}</div><div style="display:flex;gap:6px;align-items:center"><button type="button" class="add" ${Number(x.stock)===0?"disabled":""} onclick="event.stopPropagation();add('${String(x.id).replace(/'/g,"\\'")}')">Add to bag</button><button type="button" class="add" style="border-color:#25D366;color:#128C7E" onclick="event.stopPropagation();whatsappProduct('${String(x.id).replace(/'/g,"\\'")}')">WhatsApp</button></div></div></div></article>`).join(""):'<div class="empty">No products found. Try another category or clear the filters.</div>';
-}
-function openProduct(slug){location.href="/product/"+encodeURIComponent(slug)+"/"}
-function setCat(c){productSlug=null;cat=c;document.querySelectorAll(".filter").forEach(b=>b.classList.toggle("active",b.dataset.cat===c));buildMiniCats();render();scrollToSection("shop")}
-function buildMiniCats(){const el=document.getElementById("miniCats");if(!el)return;const cats=["All","Women","Men","Kids","Beauty","Shoes & Bags","Women Formal","Women Casual","Men Formal","Men Casual","Sneakers & Sports","Boots","Sandals & Slides","Kids Shoes","School Shoes","Safety & Work Shoes","Accessories","Fragrance"];el.innerHTML=cats.map(x=>`<button type="button" class="${cat===x?"active":""}" onclick="setCat('${x.replace(/'/g,"\\'")}')">${x}</button>`).join("")}
-function toggleFilters(){document.getElementById("filterPanel")?.classList.toggle("open")}
-function clearFilters(){["minPrice","maxPrice"].forEach(id=>{const e=document.getElementById(id);if(e)e.value=""});const s=document.getElementById("inStockOnly");if(s)s.checked=false;cat="All";productSlug=null;buildMiniCats();render()}
-function scrollToSection(id){const e=document.getElementById(id);if(e)window.scrollTo({top:Math.max(0,e.getBoundingClientRect().top+window.scrollY-80),behavior:"smooth"})}
-function toast(s){const t=document.getElementById("toast");if(!t)return;t.textContent=s;t.classList.add("show");clearTimeout(window.tt);window.tt=setTimeout(()=>t.classList.remove("show"),1800)}
-function add(id){const x=bag.find(i=>String(i.id)===String(id));if(x)x.q++;else bag.push({id:String(id),q:1});update();toast("Added to your bag ♡")}
-function update(){const cart=document.getElementById("cart"),total=document.getElementById("total");if(!cart||!total)return;cart.innerHTML=bag.length?bag.map(x=>{const p=P.find(y=>String(y.id)===String(x.id));return p?`<div class="cartrow"><img src="${p.i}" alt=""><div style="flex:1"><h4>${p.n}</h4><small>${money(p.p)}</small><div class="qty"><button onclick="change('${x.id}',-1)">−</button>${x.q}<button onclick="change('${x.id}',1)">+</button></div></div></div>`:""}).join(""):'<div class="empty">Your bag is waiting for something beautiful.</div>';total.textContent=money(bag.reduce((s,x)=>{const p=P.find(y=>String(y.id)===String(x.id));return s+(p?p.p*x.q:0)},0))}
-function change(id,d){const x=bag.find(i=>String(i.id)===String(id));if(!x)return;x.q+=d;bag=bag.filter(i=>i.q>0);update()}
-function openCart(){document.getElementById("drawer")?.classList.add("open");update()}
-function closeCart(){document.getElementById("drawer")?.classList.remove("open")}
-function checkout(){if(!bag.length)return toast("Your bag is empty");window.open("https://wa.me/254116400947?text="+encodeURIComponent("Hello Pheline's Haven! I'd like to enquire about:\n"+bag.map(x=>{const p=P.find(y=>String(y.id)===String(x.id));return p?p.n+" x"+x.q+" — "+money(p.p*x.q):""}).join("\n")),"_blank")}
-function whatsappProduct(id){const p=P.find(x=>String(x.id)===String(id));if(!p)return;window.open("https://wa.me/254116400947?text="+encodeURIComponent("Hello Pheline's Haven! I'd like to enquire about:\n\nProduct: "+p.n+"\nCategory: "+p.c+"\nPrice: "+money(p.p)+"\nAvailability: "+(p.stock>0?"In stock":"OUT OF STOCK")+"\nSKU: "+(p.sku||"Not listed")+"\nDescription: "+(p.d||"")+"\n\nProduct link: "+location.origin+"/product/"+encodeURIComponent(p.slug)+"/"),"_blank")}
-function openMobileDrawer(){document.getElementById("mobileDrawer")?.classList.add("open");document.getElementById("mobileDrawerOverlay")?.classList.add("open");document.body.style.overflow="hidden"}
-function closeMobileDrawer(){document.getElementById("mobileDrawer")?.classList.remove("open");document.getElementById("mobileDrawerOverlay")?.classList.remove("open");document.body.style.overflow=""}
-function subscribe(e){e.preventDefault();toast("Welcome to the Haven ♡");e.target.reset()}
-document.addEventListener("DOMContentLoaded",()=>{document.getElementById("search")?.addEventListener("input",render);document.getElementById("filters")?.addEventListener("click",e=>{const b=e.target.closest(".filter");if(b)setCat(b.dataset.cat)});document.getElementById("sortProducts")?.addEventListener("change",render);document.getElementById("minPrice")?.addEventListener("input",render);document.getElementById("maxPrice")?.addEventListener("input",render);document.getElementById("inStockOnly")?.addEventListener("change",render);buildMiniCats();render();renderPicks();update()});
-async function loadLiveProducts(){
- const headers={apikey:SUPABASE_KEY,Authorization:"Bearer "+SUPABASE_KEY};
- try{
-  const base=SUPABASE_URL+"/rest/v1/";
-  const urls=[
-   base+"products?select=id,name,slug,description,brand,sku,price,compare_at_price,stock_quantity,low_stock_threshold,category_id,is_active&is_active=eq.true&order=created_at.desc&limit=1000",
-   base+"categories?select=id,name",
-   base+"product_images?select=product_id,storage_path,sort_order&order=sort_order.asc&limit=2000"
-  ];
-  const responses=await Promise.all(urls.map(url=>fetch(url,{headers})));
-  const failed=responses.find(x=>!x.ok);
-  if(failed)throw new Error("Catalogue request failed: "+failed.status);
-  const [products,categories,images]=await Promise.all(responses.map(x=>x.json()));
-  if(!Array.isArray(products)||!products.length)throw new Error("No active products returned");
-  const categoryById=Object.fromEntries((categories||[]).map(x=>[String(x.id),x.name]));
-  const imagesByProduct={};
-  (images||[]).forEach(img=>{const k=String(img.product_id);if(!imagesByProduct[k])imagesByProduct[k]=[];imagesByProduct[k].push(img)});
-  P.splice(0,P.length,...products.map(p=>{
-   const image=(imagesByProduct[String(p.id)]||[]).sort((a,b)=>(a.sort_order||0)-(b.sort_order||0))[0]?.storage_path||"";
-   const category=categoryById[String(p.category_id)]||"New In";
-   const imageUrl=/^https?:\/\//i.test(image)?image:(image?SUPABASE_URL+"/storage/v1/object/public/product-images/"+String(image).replace(/^\/+/, ""):"");
-   return {id:p.id,slug:p.slug,n:p.name,d:p.description||"",brand:p.brand||"",sku:p.sku||"",c:categoryMap[category]||category,p:Number(p.price),compare_at_price:Number(p.compare_at_price||0),stock:Number(p.stock_quantity||0),low_stock_threshold:Number(p.low_stock_threshold??20),i:imageUrl};
-  }));
-  buildMiniCats();render();renderPicks();update();
- }catch(e){
-  console.error("Pheline's Haven catalogue:",e);
-  const grid=document.getElementById("products");
-  if(grid)grid.innerHTML='<div class="empty">We are refreshing the collection. Please try again shortly or contact us on WhatsApp.</div>';
-  const picks=document.getElementById("featuredPicks");
-  if(picks)picks.innerHTML='<p>Our latest edit is being refreshed.</p>';
- }
-}
-loadLiveProducts();
-</script>
-</body></html>
+</body>
+</html>
