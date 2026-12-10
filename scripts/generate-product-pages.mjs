@@ -19,7 +19,7 @@ const clip = (value, max) => {
   if (s.length <= max) return s;
   const prefix = s.slice(0, max + 1);
   const boundary = prefix.lastIndexOf(" ");
-  return (boundary >= Math.floor(max * 0.7) ? prefix.slice(0, boundary) : s.slice(0, max)).replace(/[\\s,.;:!?-]+$/, "");
+  return (boundary >= Math.floor(max * 0.7) ? prefix.slice(0, boundary) : s.slice(0, max)).trim().replace(/[,.;:!?-]+$/, "");
 };
 const money = n => "KSh " + Number(n || 0).toLocaleString("en-KE");
 
