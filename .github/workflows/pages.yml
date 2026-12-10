@@ -53,6 +53,9 @@ jobs:
         run: |
           set -euxo pipefail
           test -s index.html
+          test -s checkout.html
+          grep -q '714777' checkout.html
+          grep -q '0748888230' checkout.html
           test -f CNAME
           test "$(cat CNAME)" = "phelineshaven.co.ke"
           test -s product-sitemap.xml
@@ -88,12 +91,15 @@ jobs:
           home_rc=$?
           curl --connect-timeout 10 --max-time 20 --retry 2 --retry-delay 3 --retry-all-errors --location --fail --silent --show-error --dump-header live-http-diagnostics/product.headers --output live-http-diagnostics/product.body --write-out '%{http_code}' "https://phelineshaven.co.ke/product/$slug/" > live-http-diagnostics/product.status 2> live-http-diagnostics/product.log
           product_rc=$?
+          curl --connect-timeout 10 --max-time 20 --retry 2 --retry-delay 3 --retry-all-errors --location --fail --silent --show-error --dump-header live-http-diagnostics/checkout.headers --output live-http-diagnostics/checkout.body --write-out '%{http_code}' https://phelineshaven.co.ke/checkout.html > live-http-diagnostics/checkout.status 2> live-http-diagnostics/checkout.log
+          checkout_rc=$?
           home_code="$(cat live-http-diagnostics/home.status 2>/dev/null)"
           product_code="$(cat live-http-diagnostics/product.status 2>/dev/null)"
-          printf 'homepage_exit=%s homepage_http=%s product_exit=%s product_http=%s slug=%s\n' "$home_rc" "$home_code" "$product_rc" "$product_code" "$slug" | tee live-http-diagnostics/result.txt
-          cat live-http-diagnostics/home.log live-http-diagnostics/product.log
+          checkout_code="$(cat live-http-diagnostics/checkout.status 2>/dev/null)"
+          printf 'homepage_exit=%s homepage_http=%s product_exit=%s product_http=%s checkout_exit=%s checkout_http=%s slug=%s\n' "$home_rc" "$home_code" "$product_rc" "$product_code" "$checkout_rc" "$checkout_code" "$slug" | tee live-http-diagnostics/result.txt
+          cat live-http-diagnostics/home.log live-http-diagnostics/product.log live-http-diagnostics/checkout.log
           cat live-http-diagnostics/result.txt >> "$GITHUB_STEP_SUMMARY"
-          [ "$home_rc" -eq 0 ] && [ "$product_rc" -eq 0 ] && [ "$home_code" = "200" ] && [ "$product_code" = "200" ]
+          [ "$home_rc" -eq 0 ] && [ "$product_rc" -eq 0 ] && [ "$checkout_rc" -eq 0 ] && [ "$home_code" = "200" ] && [ "$product_code" = "200" ] && [ "$checkout_code" = "200" ]
       - name: Upload live HTTP diagnostics
         if: failure()
         uses: actions/upload-artifact@v4
