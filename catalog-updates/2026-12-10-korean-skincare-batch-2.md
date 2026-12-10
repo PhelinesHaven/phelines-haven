@@ -16,3 +16,6 @@ Ten additional products were added to Supabase `public.products` for the Korean 
 | COSRX BHA Blackhead Power Liquid | 2,500 | 3,250 |
 
 Supplier catalogue: https://janahcosmetics.com/
+
+
+> **Version 8 reconciliation note:** The historical figures above were entered under the earlier flat 30% process. Supplier costs and supplier recommendations must be re-verified product by product before using them as Version 8 COGS. These historical values are not permission to bulk-reprice the live catalogue; do not overwrite current prices using unverified online retail values.
