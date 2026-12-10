@@ -44,13 +44,13 @@ test("checkout page inline JavaScript parses", () => {
 });
 
 test("homepage is one valid document with a single catalogue loader", () => {
-  assert.equal((index.match(/<html\\b/gi) || []).length, 1);
-  assert.equal((index.match(/<\\/html>/gi) || []).length, 1);
-  assert.equal((index.match(/<body\\b/gi) || []).length, 1);
-  assert.equal((index.match(/<\\/body>/gi) || []).length, 1);
+  assert.equal((index.match(/<html\b/gi) || []).length, 1);
+  assert.equal((index.match(/<\/html>/gi) || []).length, 1);
+  assert.equal((index.match(/<body\b/gi) || []).length, 1);
+  assert.equal((index.match(/<\/body>/gi) || []).length, 1);
   assert.equal((index.match(/async function loadLiveProducts/g) || []).length, 1);
-  const scripts = [...index.matchAll(/<script([^>]*)>([\\s\\S]*?)<\\/script>/gi)].filter(m => !m[1].includes("application/ld+json"));
+  const scripts = [...index.matchAll(/<script([^>]*)>([\s\S]*?)<\/script>/gi)].filter(m => !m[1].includes("application/ld+json"));
   for (const script of scripts) assert.doesNotThrow(() => new Function(script[2]));
-  const productScripts = [...product.matchAll(/<script([^>]*)>([\\s\\S]*?)<\\/script>/gi)].filter(m => !m[1].includes("application/ld+json"));
+  const productScripts = [...product.matchAll(/<script([^>]*)>([\s\S]*?)<\/script>/gi)].filter(m => !m[1].includes("application/ld+json"));
   for (const script of productScripts) assert.doesNotThrow(() => new Function(script[2]));
 });
