@@ -52,6 +52,8 @@ jobs:
           test -f CNAME
           test "$(cat CNAME)" = "phelineshaven.co.ke"
           test -s product-sitemap.xml
+          test -s sitemap-products.xml
+          test -s product-names.json
 
       - name: Upload site
         uses: actions/upload-pages-artifact@v4
