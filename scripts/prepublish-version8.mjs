@@ -22,7 +22,7 @@ else {
   sitemapXml = await response.text();
 }
 const sitemapProducts = [];
-for (const match of sitemapXml.matchAll(/<loc>[^<]*\\/product\\/([^/<]+)\\/?<\\/loc>/g)) {
+for (const match of sitemapXml.matchAll(/<loc>[^<]*\/product\/([^/<]+)\/?<\/loc>/g)) {
   sitemapProducts.push({ slug: match[1].replace(/&amp;/g, "&") });
 }
 const queuePath = "data/photo-queue.txt";
