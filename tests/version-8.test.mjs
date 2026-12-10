@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { version8Price, validateProduct, findDuplicate, assertPhotoQueue, assertImageKitUrl, descriptionBackupPatch, publicationStatuses } from "../scripts/version-8.mjs";
+import { version8Price, validateProduct, findDuplicate, assertPhotoQueue, assertImageKitUrl, descriptionBackupPatch, publicationStatuses, assertBatchSize } from "../scripts/version-8.mjs";
 
 test("Version 8 pricing tiers and exact boundaries", () => {
   assert.equal(version8Price(19999.99, true), 26000);
@@ -50,3 +50,5 @@ test("description backup is preserved before update", () => {
 test("publication reports database, deployment and Google indexing separately", () => {
   assert.deepEqual(publicationStatuses({databaseActivated:true}),{database_activation:"confirmed",github_pages_deployment:"not_confirmed",google_indexing:"not_confirmed"});
 });
+
+test("batch sizing targets 40-50 without a catalogue-wide cap", () => { assert.doesNotThrow(() => assertBatchSize(Array(40).fill({}))); assert.doesNotThrow(() => assertBatchSize(Array(50).fill({}))); assert.throws(() => assertBatchSize(Array(39).fill({})), /40–50/); assert.throws(() => assertBatchSize(Array(51).fill({})), /40–50/); });
