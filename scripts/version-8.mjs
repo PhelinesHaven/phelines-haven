@@ -20,9 +20,21 @@ export function productIdentities(product) {
 }
 export function findDuplicate(product, sources = []) {
   if (!productIdentities(product).length) throw new Error("Product has no usable identity fields.");
+  const same = (a, b) => Boolean(norm(a) && norm(b) && norm(a) === norm(b));
   for (const source of sources) {
     for (const existing of source.products ?? []) {
-      const matches = identityFields.filter(key => norm(product?.[key]) && norm(product?.[key]) === norm(existing?.[key]));
+      const matches = [];
+      for (const key of ["name", "slug"]) if (same(product?.[key], existing?.[key])) matches.push(key);
+      for (const key of ["code", "sku"]) {
+        if (same(product?.[key], existing?.[key]) || same(product?.[key], existing?.[key === "code" ? "sku" : "code"])) matches.push(key);
+      }
+      const sameBrand = same(product?.brand, existing?.brand);
+      const sameModel = same(product?.model, existing?.model);
+      const sameIngredient = same(product?.active_ingredient, existing?.active_ingredient);
+      const samePack = same(product?.pack_size, existing?.pack_size);
+      if (sameBrand && ((sameModel && (!product?.pack_size || !existing?.pack_size || samePack)) || (sameIngredient && samePack))) {
+        matches.push("brand+model/ingredient+pack_size");
+      }
       if (matches.length) return { source: source.name, product: existing, matches };
     }
   }
