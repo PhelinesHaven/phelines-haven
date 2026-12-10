@@ -65,6 +65,9 @@ jobs:
           path: .
           name: github-pages
 
+      - name: Wait for GitHub Actions artifact metadata to become available
+        run: sleep 10
+
       - name: Deploy
         id: deployment
         uses: actions/deploy-pages@v4
