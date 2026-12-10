@@ -99,7 +99,7 @@ async function loadCart(){
  products=(await r.json()).filter(p=>p.is_active);
  if(products.length!==ids.length)throw new Error("One or more products in your bag are no longer available. Please return to the shop and refresh your bag.");
  const imageRows=ir.ok?await ir.json():[];
- products=products.map(p=>{const first=imageRows.find(x=>String(x.product_id)===String(p.id))?.storage_path||"";const fallback=/^https?:\\/\\//i.test(first)?first:(first?SUPABASE_URL+"/storage/v1/object/public/product-images/"+String(first).replace(/^\\/+/, ""):"");return {...p,image_url:p.image_url||fallback};});
+ products=products.map(p=>{const first=imageRows.find(x=>String(x.product_id)===String(p.id))?.storage_path||"";const isAbsolute=first.startsWith("https://")||first.startsWith("http://");let path=first;while(path.startsWith("/"))path=path.slice(1);const fallback=isAbsolute?first:(path?SUPABASE_URL+"/storage/v1/object/public/product-images/"+path:"");return {...p,image_url:p.image_url||fallback};});
  const unavailable=cart.find(line=>{const p=products.find(x=>String(x.id)===String(line.id));return !p||Number(p.stock_quantity)<Number(line.q)||Number(p.price)<=0;});
  if(unavailable)throw new Error("A product in your bag has changed availability or stock. Please adjust your bag before placing the order.");
  render();
