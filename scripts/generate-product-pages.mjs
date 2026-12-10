@@ -38,7 +38,8 @@ for (const p of products) {
   if (!p.slug) continue;
   const url = SITE + "/product/" + encodeURIComponent(p.slug) + "/";
   const category = catMap.get(String(p.category_id))?.name || "Beauty & Lifestyle";
-  const imageEntry = imageMap.get(p.id) || {};\n  const image = p.image_url || imageEntry.url || "";\n  const imageAlt = imageEntry.alt || p.name;
+  const imageEntry = imageMap.get(p.id) || {};
+  const image = p.image_url || imageEntry.url || "";\n  const imageAlt = imageEntry.alt || p.name;
   const description = text(p.description || p.seo_description || ("Shop " + p.name + " in Kenya at Pheline's Haven."));
   const title = clip(p.seo_title || (p.name + " | Pheline's Haven Kenya"), 65);
   const seo = clip(p.seo_description || description, 160);
@@ -51,7 +52,8 @@ for (const p of products) {
     "description":description,
     "sku":p.sku || undefined,
     "brand":{"@type":"Brand","name":p.brand || "Pheline's Haven"},
-    "image": image ? [image] : undefined,\n    "mainEntityOfPage": url,
+    "image": image ? [image] : undefined,
+    "mainEntityOfPage": url,
     "offers":{"@type":"Offer","url":url,"priceCurrency":"KES","price":Number(p.price || 0),"availability":availability,"seller":{"@type":"Organization","name":"Pheline's Haven"}}
   };
   const html = `<!doctype html>
