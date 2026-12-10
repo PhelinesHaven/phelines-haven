@@ -88,7 +88,8 @@ function changeQty(id,delta){const line=cart.find(x=>String(x.id)===String(id));
 async function loadCart(){
  try{cart=JSON.parse(localStorage.getItem("ph_cart_v1")||"[]");if(!Array.isArray(cart))cart=[];}catch{cart=[];}
  const ids=[...new Set(cart.map(x=>String(x.id)))].filter(x=>/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(x));
- if(!ids.length){products=[];render();return;}
+ if(!cart.length){products=[];render();return;}
+ if(ids.length!==cart.length)throw new Error("Your bag contains an invalid or expired product. Please return to the shop and add it again.");
  const url=SUPABASE_URL+"/rest/v1/products?select=id,name,price,stock_quantity,image_url,is_active&id=in.("+ids.join(",")+")";
  const r=await fetch(url,{headers:{apikey:SUPABASE_KEY,Authorization:"Bearer "+SUPABASE_KEY}});
  if(!r.ok)throw new Error("We could not load your latest product prices. Please return to the shop and try again.");
