@@ -23,7 +23,8 @@ test("missing, null, zero, retail-estimate and unverified costs are rejected", (
 test("duplicate detector checks every identity field across each source", () => {
   const p={name:"Glow Oil",brand:"Davey",pack_size:"200ml",slug:"glow-oil"};
   assert.equal(findDuplicate(p,[{name:"Supabase public.products",products:[{name:"Glow Oil"}]}]).source,"Supabase public.products");
-  assert.equal(findDuplicate(p,[{name:"product-names.json",products:[{name:"Different",brand:"Davey"}]}]).source,"product-names.json");
+  assert.equal(findDuplicate(p,[{name:"product-names.json",products:[{name:"Different",brand:"Davey"}]}]),null);
+  assert.equal(findDuplicate(p,[{name:"product-names.json",products:[{name:"Glow Oil"}]}]).source,"product-names.json");
   assert.equal(findDuplicate(p,[{name:"sitemap-products.xml",products:[{slug:"glow-oil"}]}]).source,"sitemap-products.xml");
   assert.equal(findDuplicate(p,[]),null);
 });
