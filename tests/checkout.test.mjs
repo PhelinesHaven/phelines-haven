@@ -34,7 +34,7 @@ test("public checkout never embeds the Supabase service role key", () => {
 test("database RPC is executable only by service_role", () => {
   assert.match(migration, /revoke all on function[\s\S]*from public,anon,authenticated/i);
   assert.match(migration, /grant execute on function[\s\S]*to service_role/i);
-  assert.match(migration, /payment_status='pending'/);
+  assert.match(migration, /values\(null,'pending','pending','mpesa_paybill'/i);
 });
 
 test("checkout page inline JavaScript parses", () => {
