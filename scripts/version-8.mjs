@@ -49,9 +49,12 @@ export function assertImageKitUrl(url) {
   return parsed.toString();
 }
 export function validateProduct(p) {
-  const required = ["name", "slug", "brand", "pack_size", "supplier_name", "supplier_url"];
+  const required = ["name", "slug", "brand", "pack_size", "supplier_name", "supplier_url", "category_id"];
   const missing = required.filter(k => !String(p?.[k] ?? "").trim());
   if (missing.length) throw new Error("Missing required product metadata: " + missing.join(", "));
+  if (!Number.isInteger(Number(p.category_id)) || Number(p.category_id) <= 0) throw new Error("A valid category_id is required.");
+  let supplierUrl; try { supplierUrl = new URL(p.supplier_url); } catch { throw new Error("A valid supplier URL is required."); }
+  if (!["https:", "http:"].includes(supplierUrl.protocol)) throw new Error("A valid supplier URL is required.");
   if (p.kenyan_available !== true) throw new Error("Kenyan availability must be verified.");
   if (p.pcpb_required === true && (!p.pcpb_registration_number || p.pcpb_registered !== true)) {
     throw new Error("Applicable PCPB registration must be verified before publication.");
