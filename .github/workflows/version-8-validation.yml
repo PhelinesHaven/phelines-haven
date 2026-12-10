@@ -17,4 +17,4 @@ jobs:
       - name: Syntax-check all publishing scripts
         run: for file in scripts/*.mjs; do node --check "$file"; done
       - name: Run Version 8 publishing guardrail tests
-        run: node --test tests/version-8.test.mjs
+        run: node --test tests/*.test.mjs
