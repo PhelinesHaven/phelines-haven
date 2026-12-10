@@ -88,7 +88,7 @@ body{margin:0;font-family:Arial,sans-serif;color:#211525;background:#fff}main{ma
 <main>
 <div class="crumb"><a href="/">Home</a> / <a href="/collection.html">Shop</a> / ${esc(category)} / ${esc(p.name)}</div>
 <div class="grid">
-<div class="photo">${image ? `<img src="${esc(image)}" alt="${esc(imageAlt)}" loading="eager">` : "<span>Product image coming soon</span>"}</div>
+<div class="photo">${image ? `<img src="${esc(image)}" alt="${esc(imageAlt)}" loading="eager" referrerpolicy="no-referrer" onerror="this.onerror=null;this.style.display='none';this.parentElement.textContent='Product image unavailable'">` : "<span>Product image coming soon</span>"}</div>
 <section>
 <div class="cat">${esc(category)}</div>
 <h1 class="name">${esc(p.name)}</h1>
