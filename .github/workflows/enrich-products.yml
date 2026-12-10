@@ -12,6 +12,11 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Run Version 8 guardrail tests
+        run: node --test tests/version-8.test.mjs
       - name: Check required secrets
         id: secrets
         env:
@@ -23,12 +28,11 @@ jobs:
           else
             echo "configured=true" >> "$GITHUB_OUTPUT"
           fi
-      - name: Enrich products, SEO and images
+      - name: Enrich SEO metadata only (prices, descriptions and images protected)
         if: steps.secrets.outputs.configured == 'true'
         env:
           SUPABASE_URL: ${{ secrets.SUPABASE_URL || 'https://fuckvbsuhjdknguutnxc.supabase.co' }}
           SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
-          BING_IMAGE_SEARCH_KEY: ${{ secrets.BING_IMAGE_SEARCH_KEY }}
         run: node scripts/enrich-products.mjs
       - name: Report configuration status
         if: steps.secrets.outputs.configured != 'true'
