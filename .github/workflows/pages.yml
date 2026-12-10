@@ -38,17 +38,21 @@ jobs:
 
       - name: Verify site entrypoint and custom domain
         run: |
-          test -f index.html
+          set -euxo pipefail
+          pwd
+          ls -la index.html CNAME
+          test -s index.html
           test -f CNAME
-          test "$(cat CNAME)" = "phelineshaven.co.ke"
+          domain="$(tr -d '\\r\\n' < CNAME)"
+          printf 'Verified custom domain: <%s>\\n' "$domain"
+          test "$domain" = "phelineshaven.co.ke"
 
       - name: Upload site
         uses: actions/upload-pages-artifact@v4
         with:
           path: .
-          # Give each workflow attempt a distinct artifact name. GitHub retains
-          # artifacts from previous attempts, so the default name can collide
-          # when a failed deployment job is rerun.
+          # GitHub retains artifacts from earlier attempts. Use one unique name
+          # per attempt so deploy-pages never sees duplicate github-pages files.
           name: github-pages-${{ github.run_attempt }}
 
       - name: Deploy
