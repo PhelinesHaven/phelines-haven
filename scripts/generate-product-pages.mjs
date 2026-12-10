@@ -34,8 +34,10 @@ fs.rmSync("product", { recursive: true, force: true });
 fs.mkdirSync("product", { recursive: true });
 
 const urls = [];
-for (const p of products) {
+for (let productIndex = 0; productIndex < products.length; productIndex++) {
+  const p = products[productIndex];
   if (!p.slug) continue;
+  const relatedProducts = products.length > 1 ? Array.from({ length: Math.min(4, products.length - 1) }, (_, offset) => products[(productIndex + offset + 1) % products.length]).filter(x => x.slug).map(x => `<li><a href="/product/${encodeURIComponent(x.slug)}/">${esc(x.name)}</a></li>`).join("") : "";
   const url = SITE + "/product/" + encodeURIComponent(p.slug) + "/";
   const category = catMap.get(String(p.category_id))?.name || "Beauty & Lifestyle";
   const imageEntry = imageMap.get(p.id) || {};
@@ -79,7 +81,7 @@ ${image ? `<meta name="twitter:image" content="${esc(image)}">` : ""}
 <script type="application/ld+json">${JSON.stringify(schema)}</script>
 <script type="application/ld+json">${JSON.stringify({"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":SITE+"/"},{"@type":"ListItem","position":2,"name":category,"item":catMap.get(String(p.category_id))?.slug ? SITE+"/"+catMap.get(String(p.category_id)).slug+".html" : SITE+"/collection.html"},{"@type":"ListItem","position":3,"name":p.name,"item":url}]})}</script>
 <style>
-body{margin:0;font-family:Arial,sans-serif;color:#211525;background:#fff}main{max-width:1100px;margin:auto;padding:36px 20px}.crumb{font-size:12px;color:#6f6473;margin-bottom:25px}.grid{display:grid;grid-template-columns:minmax(280px,1fr) minmax(280px,1fr);gap:45px;align-items:start}.photo{background:#f7f3f8;min-height:320px;display:flex;align-items:center;justify-content:center}.photo img{width:100%;max-height:620px;object-fit:contain}.name{font:600 clamp(32px,5vw,58px)/1.08 Georgia,serif;color:#26003f;margin:0 0 16px}.cat{color:#e60091;font-size:11px;font-weight:800;letter-spacing:1.5px;text-transform:uppercase}.price{font-size:25px;font-weight:800;color:#5d1198;margin:20px 0}.old{text-decoration:line-through;color:#998e9f;font-size:14px;margin-left:10px;font-weight:400}.desc{font-size:15px;line-height:1.9;color:#6f6473;white-space:pre-line}.stock{font-weight:700;margin:18px 0}.btn{display:inline-block;background:#5d1198;color:#fff;padding:15px 22px;text-decoration:none;font-weight:800;font-size:11px;letter-spacing:1px}.meta{margin-top:28px;padding-top:20px;border-top:1px solid #eee5f0;font-size:12px;color:#6f6473}.notice{margin-top:30px;padding:18px;background:#faf7fb;border:1px solid #eee5f0;font-size:12px;line-height:1.7}@media(max-width:700px){.grid{grid-template-columns:1fr}.name{font-size:40px}}
+body{margin:0;font-family:Arial,sans-serif;color:#211525;background:#fff}main{max-width:1100px;margin:auto;padding:36px 20px}.crumb{font-size:12px;color:#6f6473;margin-bottom:25px}.grid{display:grid;grid-template-columns:minmax(280px,1fr) minmax(280px,1fr);gap:45px;align-items:start}.photo{background:#f7f3f8;min-height:320px;display:flex;align-items:center;justify-content:center}.photo img{width:100%;max-height:620px;object-fit:contain}.name{font:600 clamp(32px,5vw,58px)/1.08 Georgia,serif;color:#26003f;margin:0 0 16px}.cat{color:#e60091;font-size:11px;font-weight:800;letter-spacing:1.5px;text-transform:uppercase}.price{font-size:25px;font-weight:800;color:#5d1198;margin:20px 0}.old{text-decoration:line-through;color:#998e9f;font-size:14px;margin-left:10px;font-weight:400}.desc{font-size:15px;line-height:1.9;color:#6f6473;white-space:pre-line}.stock{font-weight:700;margin:18px 0}.btn{display:inline-block;background:#5d1198;color:#fff;padding:15px 22px;text-decoration:none;font-weight:800;font-size:11px;letter-spacing:1px}.meta{margin-top:28px;padding-top:20px;border-top:1px solid #eee5f0;font-size:12px;color:#6f6473}.notice{margin-top:30px;padding:18px;background:#faf7fb;border:1px solid #eee5f0;font-size:12px;line-height:1.7}.related{margin-top:24px;padding-top:16px;border-top:1px solid #eee5f0;font-size:13px}.related ul{padding-left:18px;line-height:1.9}@media(max-width:700px){.grid{grid-template-columns:1fr}.name{font-size:40px}}
 </style>
 </head>
 <body>
@@ -96,6 +98,7 @@ body{margin:0;font-family:Arial,sans-serif;color:#211525;background:#fff}main{ma
 <div class="notice">Pheline's Haven Kenya — beauty, haircare, fashion and lifestyle shopping with nationwide delivery options.</div>
 <p><a class="btn" href="/product.html?product=${encodeURIComponent(p.slug)}">VIEW PRODUCT & BUY</a></p>
 <div class="meta"><strong>Brand:</strong> ${esc(p.brand || "Pheline's Haven")}<br><strong>SKU:</strong> ${esc(p.sku || "Not listed")}<br><strong>Category:</strong> ${esc(category)}</div>
+${relatedProducts ? `<nav class="related" aria-label="Related products"><strong>Related products</strong><ul>${relatedProducts}</ul></nav>` : ""}
 </section>
 </div>
 </main>
@@ -125,4 +128,5 @@ for (const u of urls) {
 }
 sm += "</urlset>\n";
 fs.writeFileSync("product-sitemap.xml", sm);
-console.log("Generated", urls.length, "SEO product pages.");
+fs.writeFileSync("product-names.json", JSON.stringify(products.filter(p => p.slug).map(p => ({ name: p.name, sku: p.sku, brand: p.brand, slug: p.slug })), null, 2) + "\n");
+console.log("Generated", urls.length, "SEO product pages with related static links.");
