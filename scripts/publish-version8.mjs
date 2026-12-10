@@ -19,10 +19,10 @@ let sitemap;
 if(fs.existsSync("sitemap-products.xml")) sitemap=fs.readFileSync("sitemap-products.xml","utf8");
 else if(fs.existsSync("product-sitemap.xml")) sitemap=fs.readFileSync("product-sitemap.xml","utf8");
 else { try{sitemap=await remoteText(SITE+"/sitemap-products.xml");}catch{sitemap=await remoteText(SITE+"/product-sitemap.xml");} }
-const sitemapProducts=[...sitemap.matchAll(/<loc>[^<]*\\/product\\/([^/<]+)\\/?<\\/loc>/g)].map(m=>({slug:m[1]}));
+const sitemapProducts=[...sitemap.matchAll(/<loc>[^<]*\/product\/([^/<]+)\/?<\/loc>/g)].map(m=>({slug:m[1]}));
 const queue="data/photo-queue.txt";
-if(fs.existsSync(queue)) assertPhotoQueue(fs.readFileSync(queue,"utf8").split(/\\r?\\n/));
-const dbUrl=base.replace(/\\/$/,"")+"/rest/v1/products?select=name,code,sku,brand,active_ingredient,model,pack_size,slug";
+if(fs.existsSync(queue)) assertPhotoQueue(fs.readFileSync(queue,"utf8").split(/\r?\n/));
+const dbUrl=base.replace(/\/$/,"")+"/rest/v1/products?select=name,code,sku,brand,active_ingredient,model,pack_size,slug";
 const dbResponse=await fetch(dbUrl,{headers});
 if(!dbResponse.ok) throw new Error("Supabase duplicate lookup failed: "+dbResponse.status+" "+await dbResponse.text());
 const dbProducts=await dbResponse.json();
@@ -40,7 +40,7 @@ let activated=0;
 for(const p of prepared){
   const row={category_id:p.category_id,name:p.name,slug:p.slug,description:p.description||"",brand:p.brand,price:p.selling_price,sku:p.sku||null,source_url:p.supplier_url,image_url:p.image_url,supplier_cost:p.supplier_cost,supplier_cost_verified:true,supplier_name:p.supplier_name,supplier_url:p.supplier_url,pack_size:p.pack_size,kenyan_available:true,pcpb_required:p.pcpb_required??false,pcpb_registered:p.pcpb_registered??null,pcpb_registration_number:p.pcpb_registration_number??null,image_matches_product:true,is_active:true};
   if(Number.isInteger(p.stock_quantity)) row.stock_quantity=p.stock_quantity;
-  const response=await fetch(base.replace(/\\/$/,"")+"/rest/v1/products",{method:"POST",headers:{...headers,Prefer:"return=representation"},body:JSON.stringify(row)});
+  const response=await fetch(base.replace(/\/$/,"")+"/rest/v1/products",{method:"POST",headers:{...headers,Prefer:"return=representation"},body:JSON.stringify(row)});
   if(!response.ok) throw new Error("Database insert failed after "+activated+" activations: "+response.status+" "+await response.text());
   activated++;
 }
