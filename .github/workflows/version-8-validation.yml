@@ -14,5 +14,7 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
+      - name: Syntax-check all publishing scripts
+        run: for file in scripts/*.mjs; do node --check "$file"; done
       - name: Run Version 8 publishing guardrail tests
         run: node --test tests/version-8.test.mjs
