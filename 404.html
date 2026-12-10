@@ -5,18 +5,17 @@
   // paths to the real detail page; never redirect a URL back to itself.
   let path = location.pathname || "/";
   try { path = decodeURIComponent(path); } catch (_) { /* keep raw path */ }
-  const clean = path.replace(/\\/+$/, "") || "/";
-  const productMatch = clean.match(/^\\/(?:p|product|products)\\/([^/]+)$/i);
+  const parts = path.split("/").filter(Boolean);
 
-  if (productMatch) {
-    const slug = productMatch[1];
+  if (parts.length === 2 && ["p", "product", "products"].includes(parts[0].toLowerCase())) {
     const target = new URL("/product.html", location.origin);
-    target.searchParams.set("product", slug);
+    target.searchParams.set("product", parts[1]);
     location.replace(target.pathname + target.search);
     return;
   }
 
   // Keep legacy category URLs compatible with their existing static pages.
+  const clean = "/" + parts.join("/");
   const legacy = {
     "/beauty-skincare": "/beauty-skincare.html",
     "/hair-beauty-accessories": "/hair-beauty-accessories.html",
