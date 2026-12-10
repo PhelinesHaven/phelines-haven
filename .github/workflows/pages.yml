@@ -30,6 +30,9 @@ jobs:
         with:
           node-version: 22
 
+      - name: Syntax-check publishing scripts
+        run: for file in scripts/*.mjs; do node --check "$file"; done
+
       - name: Version 8 pre-deploy tests
         run: node --test tests/version-8.test.mjs
 
