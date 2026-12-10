@@ -37,7 +37,7 @@ const urls = [];
 for (let productIndex = 0; productIndex < products.length; productIndex++) {
   const p = products[productIndex];
   if (!p.slug) continue;
-  const relatedProducts = products.length > 1 ? Array.from({ length: Math.min(4, products.length - 1) }, (_, offset) => products[(productIndex + offset + 1) % products.length]).filter(x => x.slug).map(x => `<li><a href="/product/${encodeURIComponent(x.slug)}/">${esc(x.name)}</a></li>`).join("") : "";
+  const relatedProducts = products.length > 1 ? Array.from({ length: Math.min(4, products.length - 1) }, (_, offset) => products[(productIndex + offset + 1) % products.length]).filter(x => x.slug).map(x => `<li><a href="/product.html?product=${encodeURIComponent(x.slug)}">${esc(x.name)}</a></li>`).join("") : "";
   const url = SITE + "/product/" + encodeURIComponent(p.slug) + "/";
   const category = catMap.get(String(p.category_id))?.name || "Beauty & Lifestyle";
   const imageEntry = imageMap.get(p.id) || {};
