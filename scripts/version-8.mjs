@@ -24,6 +24,7 @@ export function findDuplicate(product, sources = []) {
   for (const source of sources) {
     for (const existing of source.products ?? []) {
       const matches = productIdentities(existing).filter(x => candidate.has(x));
+      const matches = identityFields.filter(key => norm(product?.[key]) && norm(product?.[key]) === norm(existing?.[key]));
       if (matches.length) return { source: source.name, product: existing, matches };
     }
   }
@@ -49,6 +50,7 @@ export function validateProduct(p) {
     throw new Error("Verified supplier purchase cost is mandatory; retail estimates are not accepted.");
   }
   assertImageKitUrl(p.image_url);
+  if (p.image_matches_product !== true) throw new Error("Exact product and pack-size image match must be verified.");
   return { ...p, selling_price: version8Price(p.supplier_cost, p.supplier_cost_verified) };
 }
 export function assertPhotoQueue(lines) {
