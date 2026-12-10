@@ -1,0 +1,26 @@
+name: Publish verified Version 8 product batch
+on:
+  workflow_dispatch:
+    inputs:
+      batch_file:
+        description: Repository path to a verified Version 8 JSON batch (40-50 products)
+        required: true
+        default: data/version-8-batch.json
+permissions:
+  contents: read
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Run Version 8 automated tests
+        run: node --test tests/version-8.test.mjs
+      - name: Publish only fully verified products
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL || 'https://fuckvbsuhjdknguutnxc.supabase.co' }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+          VERSION8_PRODUCTS_FILE: ${{ inputs.batch_file }}
+        run: node scripts/publish-version8.mjs
